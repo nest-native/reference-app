@@ -159,7 +159,7 @@ docs/architecture.md       one-sitting tour
 npm run test          # node --test: integration + e2e (real SQLite, offline)
 npm run test:cov      # with c8 coverage
 npm run docs:check    # README table/badge, package.json description, docs/ roster vs the real deps
-npm run ci            # typecheck, lint, complexity (≤15), docs:check, test:cov, security:audit, build
+npm run ci            # typecheck, lint, complexity (≤15), docs:check, test:cov, security:audit (scripts/security-audit.mjs), build
 ```
 
 Coverage here is **pragmatic, not 100%** — the 100% bar belongs to the libraries. The transactional workflow, the outbox relay, the app's SQLite outbox store (the official module's own contract suites, plus a second process holding the write lock), the inbox dedup, the reminder job's exactly-once scheduling and execution, the AsyncAPI catalog, the AI stream, and the login-lockout gate (fail N times → 429, even the right password is refused while locked), and cache coherence (mutations refresh cached reads long before TTL — tag invalidation, not expiry) all have explicit tests, as do the tenancy and role checks (cross-org project/assignee refused like a missing one with nothing committed; viewer/member/admin limits and revocation over real HTTP). CI runs on **Node 22**.

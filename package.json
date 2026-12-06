@@ -22,7 +22,7 @@
     "docs:check": "node scripts/check-compat-table.mjs",
     "test": "node --import tsx --test test/integration/*.spec.ts test/e2e/*.spec.ts",
     "test:cov": "c8 node --import tsx --test test/integration/*.spec.ts test/e2e/*.spec.ts",
-    "security:audit": "npm audit --audit-level=high",
+    "security:audit": "node scripts/security-audit.mjs",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx scripts/migrate.ts",
     "seed": "tsx scripts/seed.ts",
