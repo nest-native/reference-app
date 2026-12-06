@@ -6,6 +6,22 @@ added them.
 
 ## [Unreleased]
 
+### Security — the audit gate passes again, with one dated waiver
+
+- `npm audit fix` (lockfile only) moves `cross-spawn` to 7.1.2 (a critical
+  Windows command-injection advisory) and `qs` to 6.17.1, inside the existing
+  ranges.
+- `tar` stays on 7.5.24 with a high advisory: every fixed release is 8.x, and
+  tar 8 breaks `@mapbox/node-pre-gyp` 2.0.x (which requires `^7`), so the
+  optional Kafka driver would fail its install and silently go missing. Only
+  `node-pre-gyp` and `@confluentinc/kafka-javascript` use it, at install time,
+  to unpack the driver's prebuilt binary from Confluent's GitHub release.
+- `security:audit` now runs `scripts/security-audit.mjs`: it still fails on
+  any high or critical advisory, except a waiver that names the package, says
+  why it cannot reach the running app, and expires (tar's on 2027-01-06). An
+  expired waiver fails, and so does a waived package that stops being an
+  optional dependency or no longer needs the waiver.
+
 ### Changed — the Kafka profile relays through `@nest-native/kafka`'s outbox transport
 
 - `@nest-native/kafka` moves to `^0.7.0`, whose new `@nest-native/kafka/outbox`
