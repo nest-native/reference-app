@@ -6,6 +6,18 @@ added them.
 
 ## [Unreleased]
 
+### Changed — `@nestjs/outbox` 1.0.0, on `@nest-native/kafka` 0.7.1
+
+- `@nestjs/outbox` moves from 0.1.4 to 1.0.0, still pinned exactly. Its type
+  declarations, exports, peer ranges and engines are the same as 0.1.4's. At
+  runtime it now awaits a handler before checking for an Observable, refuses
+  `@OnOutboxMessage()` on a transient provider at startup (both of the app's
+  handlers are singletons), and fixes a MariaDB claim the app does not use. Its
+  store contract suite decides the commit-order case before the first
+  transaction commits; `SqliteOutboxStore` passes both 1.0.0 contract suites.
+- `@nest-native/kafka` moves to `^0.7.1`, the first release whose optional
+  `@nestjs/outbox` peer admits 1.x. With 0.7.0 the tree carried a peer conflict.
+
 ### Security — the audit gate passes again, with one dated waiver
 
 - `npm audit fix` (lockfile only) moves `cross-spawn` to 7.1.2 (a critical

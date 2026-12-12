@@ -198,7 +198,7 @@ One row per library, in chapter order:
 | `@nest-native/cache` | `0.1.x` (on `@stalefree/core` `0.1.x`) |
 | `@nest-native/lockout` | `0.4.x` (on `@authlock/core` `0.4.x`) |
 | `@nestjs/drizzle` | `0.0.x` (the official module) |
-| `@nestjs/outbox` | `0.1.x` (the official module, on the app's own SQLite store) |
+| `@nestjs/outbox` | `1.0.x` (the official module, on the app's own SQLite store) |
 | `drizzle-orm` | `0.45.x` (with `@nestjs-cls/transactional` `^4` and the official Drizzle adapter) |
 | `ai` | `7.x` (the AI SDK, which the project assistant calls directly until `@nestjs/ai`) |
 
