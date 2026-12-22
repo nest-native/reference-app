@@ -12,7 +12,16 @@ export interface KafkaEnv {
   groupId: string;
   /** Prefix applied to every topic, so one cluster can host many environments. */
   topicPrefix: string;
+  /**
+   * KAFKA_DRIVER: the client under `@nest-native/kafka`. `confluent` (the
+   * default) is Confluent's librdkafka binding; `platformatic` is
+   * `@platformatic/kafka`, a Kafka client with no native addon.
+   */
+  driver: KafkaDriverName;
 }
+
+export const KAFKA_DRIVERS = ['confluent', 'platformatic'] as const;
+export type KafkaDriverName = (typeof KAFKA_DRIVERS)[number];
 
 export interface RabbitmqEnv {
   /** True when RABBITMQ_URL is set — the opt-in profile switch. */
@@ -160,7 +169,23 @@ function readKafka(): KafkaEnv | undefined {
     clientId: process.env.KAFKA_CLIENT_ID ?? 'reference-app',
     groupId: process.env.KAFKA_GROUP_ID ?? 'reference-app',
     topicPrefix: process.env.KAFKA_TOPIC_PREFIX ?? '',
+    driver: readKafkaDriver(),
   };
+}
+
+// KAFKA_DRIVER picks the client; the domain code, the wire and the consumers
+// are the same on both. A typo fails startup by name rather than quietly
+// falling back to the default client.
+function readKafkaDriver(): KafkaDriverName {
+  const raw = process.env.KAFKA_DRIVER?.trim();
+  if (!raw) return 'confluent';
+  const driver = KAFKA_DRIVERS.find((name) => name === raw);
+  if (!driver) {
+    throw new Error(
+      `KAFKA_DRIVER must be one of ${KAFKA_DRIVERS.join(', ')}; got "${raw}"`,
+    );
+  }
+  return driver;
 }
 
 // RABBITMQ_URL is the RabbitMQ profile's single opt-in switch, as KAFKA_BROKERS

@@ -43,7 +43,13 @@ const TASK_COMPLETED_TOPIC = `${TOPIC_PREFIX}${OUTBOX_TOPIC_TASK_COMPLETED}`;
  * exactly as the single-topic consumer derives them.
  */
 @Injectable()
-@KafkaConsumer(undefined, { groupId: GROUP_ID })
+// `concurrency: 3` handles up to three partitions of these topics at once;
+// records within one partition still run in order, and an offset commits only
+// after its handler returns. That is safe here because every projection is an
+// append keyed by its event's dedup key, so two events on different partitions
+// may land in either order. One partition per topic (the default for a topic
+// the producer creates) leaves it at one at a time.
+@KafkaConsumer(undefined, { groupId: GROUP_ID, concurrency: 3 })
 export class TaskActivityConsumer {
   constructor(
     @Inject(KafkaInbox) private readonly inbox: KafkaInbox,
