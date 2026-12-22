@@ -149,7 +149,9 @@ chapter:
   app's `SqliteOutboxStore` registered next to it as a provider; and — only
   when `KAFKA_BROKERS` is set — `KafkaModule.forRootAsync({ … })` plus
   `@nest-native/kafka/outbox`'s `KafkaOutboxTransport`, on the app's wire, and
-  the inbox consumers; or — only when `RABBITMQ_URL` is set — the app's
+  the inbox consumers, on Confluent's client or, with
+  `KAFKA_DRIVER=platformatic`, on `@platformatic/kafka` through the module's
+  `driverFactory`; or — only when `RABBITMQ_URL` is set — the app's
   RabbitMQ connection, `RabbitOutboxTransport`, and the `RabbitInbox`
   subscribers in
   [`src/modules/rabbitmq/`](https://github.com/nest-native/reference-app/blob/main/src/modules/rabbitmq).
@@ -566,7 +568,7 @@ same image (see `docker-compose.yml`).
 | `database/` | `DatabaseModule` (DrizzleModule.forRoot wiring), schema, migrations |
 | `auth/` | JWT helpers, scrypt password helpers, `AuthService`, middleware, `AuthGuard` + `RolesGuard`/`@Roles`, `@CurrentUser`/`@CurrentOrganization` decorators, `AuthRouter` |
 | `context/` | `RequestContextModule` — Nest request-scoped `CURRENT_USER` / `CURRENT_ORGANIZATION` providers backed by `req.authContext` |
-| `health/` | `/health` REST controller |
+| `health/` | `/health` (liveness) and `/health/ready` (readiness: the Kafka profile's `KafkaHealthIndicator`, 503 while the cluster is unreachable) |
 | `modules/organizations/` | Repo + service + tRPC router. `organizations.current` / `.list` |
 | `modules/users/` | Repo + service + tRPC router. `users.me` / `.list` / `.invite` |
 | `modules/projects/` | Repo + service + tRPC router. `projects.list` / `.get` / `.create` |

@@ -44,7 +44,7 @@ The project assistant (`src/modules/assistant/`, `POST /projects/:projectId/assi
 Everything above runs **with no infrastructure** by default:
 
 - **In-process (default)** — the outbox's built-in `local` transport runs the app's `@OnOutboxMessage()` handlers, each behind its own inbox, and they build the activity feed. SQLite in a file, no broker. This is what the tests exercise.
-- **Kafka** — set `KAFKA_BROKERS` and the exact same domain code relays through `@nest-native/kafka`'s `KafkaOutboxTransport` to a real cluster, with `@KafkaConsumer`s on the other side. The event bodies, dedup keys, and wire headers are identical; only the transport swaps.
+- **Kafka** — set `KAFKA_BROKERS` and the exact same domain code relays through `@nest-native/kafka`'s `KafkaOutboxTransport` to a real cluster, with `@KafkaConsumer`s on the other side. The event bodies, dedup keys, and wire headers are identical; only the transport swaps. `KAFKA_DRIVER=platformatic` runs the same profile on `@platformatic/kafka`, a client with no native addon, through `@nest-native/kafka/platformatic`; unset, it runs on Confluent's client. Under this profile `GET /health/ready` answers 503 while the cluster is unreachable, through the library's `KafkaHealthIndicator`.
 - **RabbitMQ** — set `RABBITMQ_URL` instead and the same code relays through the app's `RabbitOutboxTransport` to one topic exchange: a message counts as published only once the broker has acked it on a confirm channel and not returned it. Consumers on the app's `RabbitInbox` engine run the same read-sides as the Kafka consumers, from quorum queues the app declares at startup — the task lifecycle's three topics share one queue, routed by key — and poison lands in a dead-letter queue with its reason. The two broker profiles are exclusive; set one.
 
 ## Auth, tenancy, and roles
@@ -103,7 +103,7 @@ The API listens on `http://localhost:3000`:
 | Surface | Path |
 | --- | --- |
 | tRPC (typed API) | `/trpc` |
-| Health | `/health` |
+| Health | `/health`, `/health/ready` |
 | AsyncAPI catalog (UI / JSON / YAML) | `/asyncapi`, `/asyncapi-json`, `/asyncapi-yaml` |
 | AI project assistant (SSE stream) | `POST /projects/:projectId/assistant` |
 
@@ -167,12 +167,13 @@ Coverage here is **pragmatic, not 100%** — the 100% bar belongs to the librari
 Dedicated `rabbitmq-e2e` and `kafka-e2e` CI jobs run both broker profiles end
 to end against real brokers (a RabbitMQ 4 service container, the compose
 Redpanda), and each fails if its gated spec skipped — so the broker claims
-above are checked on every PR.
+above are checked on every PR. `kafka-e2e` runs once per Kafka driver
+(Confluent's client and `@platformatic/kafka`).
 
 Two **optional, local-only** layers sit on top (forks work without them):
 
 - **Full mode** — `npm run infra:up && npm run test:full` runs the base suite
-  plus the gated live-Kafka and live-RabbitMQ e2e specs against disposable
+  plus the gated live-Kafka (on both drivers) and live-RabbitMQ e2e specs against disposable
   brokers (`docker-compose.yml`, compose profiles `kafka` and `rabbitmq`,
   `127.0.0.1:19092` and `127.0.0.1:56721`); `npm run infra:down` cleans up.
 - **Mutation testing** — `npm run test:mutation` (incremental Stryker run;
@@ -192,7 +193,7 @@ One row per library, in chapter order:
 | Node.js | `>=22.12` |
 | NestJS | `11.x` |
 | `@nest-native/trpc` | `0.7.x` |
-| `@nest-native/kafka` | `0.7.x` |
+| `@nest-native/kafka` | `0.8.x` |
 | `@nest-native/jobs` | `0.5.x` |
 | `@nest-native/asyncapi` | `0.3.x` |
 | `@nest-native/cache` | `0.1.x` (on `@stalefree/core` `0.1.x`) |

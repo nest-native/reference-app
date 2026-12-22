@@ -115,7 +115,10 @@ app's constitution.
 - **Kafka.** Setting `KAFKA_BROKERS` makes the *exact same domain code* relay
   through `@nest-native/kafka`'s `KafkaOutboxTransport`, with `@KafkaConsumer`s
   on the other side. Event bodies, dedup keys, and wire headers are identical;
-  only the transport swaps.
+  only the transport swaps. `KAFKA_DRIVER` picks the client under the library:
+  `confluent` (the default) or `platformatic` (`@nest-native/kafka/platformatic`,
+  no native addon). It is passed as the module's `driverFactory` and nothing
+  else changes with it; the live-Kafka spec and CI run on both.
 - **RabbitMQ.** Setting `RABBITMQ_URL` does the same over RabbitMQ: the outbox
   relays through the app's `RabbitOutboxTransport` to one topic exchange
   (`RABBITMQ_EXCHANGE`, default `reference-app.events`), and consumers on the
@@ -235,6 +238,7 @@ gates, and that is deliberate.
 npm run infra:up      # disposable Redpanda broker on 127.0.0.1:19092 (compose profile `kafka`)
 npm run test:full     # base suite (SQLite, in-process messaging) + the live-Kafka spec
 npm run test:kafka    # just the live-Kafka spec
+npm run test:kafka:platformatic  # the same spec on the @platformatic/kafka driver
 npm run infra:down    # removes the broker container and volume
 ```
 
@@ -242,12 +246,22 @@ npm run infra:down    # removes the broker container and volume
   `kafka` compose profile) and waits for its healthcheck (a few seconds), so a
   plain `docker compose up` keeps the default SQLite / in-process stack.
 - `test:kafka` runs `test/integration/reliable-messaging.kafka.spec.ts` with
-  `KAFKA_BROKERS=localhost:19092` and `KAFKA_TOPIC_PREFIX=reliable-e2e.` set for
-  that spec only. It proves the Reliable Messaging Pair end to end: a
-  transactional add → the outbox relay publishes to Kafka → the inbox consumer
-  deduplicates → exactly one audit row, even after a forced redelivery.
-- CI runs the same file in `kafka-e2e`; `npm run test:kafka:strict` with
-  `KAFKA_BROKERS` and `KAFKA_TOPIC_PREFIX` exported is that exact check
+  `KAFKA_BROKERS=localhost:19092`, `KAFKA_TOPIC_PREFIX=reliable-e2e.` and
+  `KAFKA_PAUSE_CONTAINER=nest-reference-app-redpanda` set for that spec only;
+  `test:kafka:platformatic` runs it with `KAFKA_DRIVER=platformatic`. It proves
+  the Kafka profile end to end: a transactional add → the outbox relay
+  publishes to Kafka → the inbox consumer deduplicates → exactly one audit
+  row, even after a forced redelivery; the task lifecycle's three topics, and
+  a burst of 150 events, projected once each with one reminder per assignment;
+  poison dead-lettered with its key, value and reason; request-reply answering
+  from the database and returning a malformed question's error at once; and
+  the broker container paused, during which `/health/ready` reports the
+  cluster down, after which the relay and the consumers carry on without a
+  restart. Before the first test it waits for every inbox consumer to
+  dead-letter a warm-up record, since a new group starts at the latest offset.
+- CI runs the same file in `kafka-e2e`, once per driver;
+  `npm run test:kafka:strict` with `KAFKA_BROKERS`, `KAFKA_TOPIC_PREFIX`,
+  `KAFKA_PAUSE_CONTAINER` and `KAFKA_DRIVER` exported is that exact check
   locally.
 - **AUTH_SECRET compose interpolation.** `infra:up` / `infra:down` prefix
   `AUTH_SECRET=${AUTH_SECRET:-infra-only-placeholder}` because the app and worker

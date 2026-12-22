@@ -91,8 +91,14 @@ jobs:
           if-no-files-found: warn
 
   kafka-e2e:
-    name: Kafka profile e2e (live broker)
+    name: Kafka profile e2e (live broker, ${{ matrix.driver }} driver)
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # KAFKA_DRIVER picks the client under @nest-native/kafka; the same spec
+        # proves the app on both.
+        driver: [confluent, platformatic]
     # Fail a hung broker test in minutes; GitHub's default is six hours.
     timeout-minutes: 10
     # The Kafka profile's gated end-to-end spec
@@ -121,6 +127,10 @@ jobs:
         env:
           KAFKA_BROKERS: localhost:19092
           KAFKA_TOPIC_PREFIX: reliable-e2e.
+          KAFKA_DRIVER: ${{ matrix.driver }}
+          # The spec pauses this container to prove recovery from a broker
+          # that stops answering.
+          KAFKA_PAUSE_CONTAINER: nest-reference-app-redpanda
         run: npm run test:kafka:strict
 
       - name: Dump broker logs on failure

@@ -17,6 +17,7 @@ const KEYS = [
   'AUTH_SECRET',
   'NODE_ENV',
   'KAFKA_BROKERS',
+  'KAFKA_DRIVER',
   'RABBITMQ_URL',
   'RABBITMQ_EXCHANGE',
 ];
@@ -30,6 +31,7 @@ describe('loadEnv parsing', () => {
     process.env.AUTH_SECRET = 'env-spec-secret-at-least-32-characters-xxxx';
     delete process.env.NODE_ENV; // resolves to 'development'
     delete process.env.KAFKA_BROKERS; // stay in-process
+    delete process.env.KAFKA_DRIVER;
     delete process.env.RABBITMQ_URL;
     delete process.env.RABBITMQ_EXCHANGE;
   });
@@ -56,6 +58,18 @@ describe('loadEnv parsing', () => {
 
     process.env.RABBITMQ_URL = '   ';
     assert.equal(loadEnv().rabbitmq, undefined, 'whitespace is not a URL');
+  });
+
+  test('KAFKA_DRIVER: confluent by default, platformatic on request, a typo refused by name', () => {
+    process.env.KAFKA_BROKERS = 'localhost:9092';
+    assert.equal(loadEnv().kafka?.driver, 'confluent');
+    process.env.KAFKA_DRIVER = ' platformatic ';
+    assert.equal(loadEnv().kafka?.driver, 'platformatic');
+    process.env.KAFKA_DRIVER = 'kafkajs';
+    assert.throws(
+      () => loadEnv(),
+      /^Error: KAFKA_DRIVER must be one of confluent, platformatic; got "kafkajs"$/,
+    );
   });
 
   test('KAFKA_BROKERS and RABBITMQ_URL together are refused — one outbox, one transport', () => {

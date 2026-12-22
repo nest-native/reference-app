@@ -6,6 +6,7 @@ import { getDrizzleToken } from '@nestjs/drizzle';
 import { JobsModule } from '@nest-native/jobs';
 import { SqliteJobStore, SqliteScheduleStore } from '@nest-native/jobs/sqlite';
 import { KafkaModule, KafkaProducerService } from '@nest-native/kafka';
+import { createPlatformaticDriver } from '@nest-native/kafka/platformatic';
 import { OutboxModule, type OutboxModuleOptions } from '@nestjs/outbox';
 import type { RecoveringChannelModel } from 'amqplib';
 import {
@@ -96,6 +97,14 @@ function messagingImports(): NonNullable<ModuleMetadata['imports']> {
       useFactory: () => ({
         clientId: kafkaEnv.clientId,
         client: { brokers: kafkaEnv.brokers },
+        // KAFKA_DRIVER=platformatic runs the same module on @platformatic/kafka,
+        // a client with no native addon; unset, the module builds its default
+        // driver on Confluent's client. Nothing below this line changes with
+        // it: the producer options, request-reply, the consumers, the outbox
+        // transport and the health check all run on the driver contract. The
+        // factory loads @platformatic/kafka only when it runs.
+        driverFactory:
+          kafkaEnv.driver === 'platformatic' ? createPlatformaticDriver : undefined,
         // Idempotent producer + acks=all: the outbox already gives us
         // at-least-once; idempotence keeps a producer retry from duplicating a
         // partition write, and acks=all (-1) waits for the full ISR before the
@@ -103,7 +112,9 @@ function messagingImports(): NonNullable<ModuleMetadata['imports']> {
         // Since @nest-native/kafka 0.4.x raw librdkafka keys work here too —
         // the library routes dotted names (and the undotted ones the client
         // declares, like `debug`) to where librdkafka reads them — so the two
-        // families can be mixed in this one object.
+        // families can be mixed in this one object. That holds on the Confluent
+        // driver only: @platformatic/kafka has no librdkafka, and its driver
+        // refuses dotted keys at startup rather than ignore them.
         producer: { idempotent: true, acks: -1 },
         // Opt into request-reply for the one exchange in this app that is a
         // question rather than an event (see TaskSummaryConsumer). Without this

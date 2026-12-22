@@ -6,6 +6,34 @@ added them.
 
 ## [Unreleased]
 
+### Added — the Kafka profile on `@platformatic/kafka`, on `@nest-native/kafka` 0.8.0
+
+- `@nest-native/kafka` moves to `^0.8.0`. `KAFKA_DRIVER=platformatic` passes
+  `@nest-native/kafka/platformatic`'s `createPlatformaticDriver` as the
+  module's `driverFactory`, so the Kafka profile runs on `@platformatic/kafka`,
+  a client with no native addon; unset (or `confluent`) it stays on Confluent's
+  client. Nothing else in the app changes with it. Any other value fails
+  startup by name.
+- Runtime dependency `@platformatic/kafka` `^2.23.0`: the client the new driver
+  loads, only when `KAFKA_DRIVER=platformatic`. Pure JavaScript, no install
+  scripts, Apache-2.0 and MIT. It needs Node.js `>=22.22`, above the app's
+  floor, so the driver is opt-in rather than the default.
+- `GET /health/ready`: under the Kafka profile, `KafkaHealthIndicator`'s
+  metadata round trip, answered 503 while the cluster is unreachable. `/health`
+  stays a liveness check.
+- `TaskActivityConsumer` handles up to three partitions at once
+  (`concurrency: 3`). Its projections are appends keyed by each event's dedup
+  key, so order across partitions does not matter.
+- The live-Kafka spec runs on both drivers (`test:kafka`,
+  `test:kafka:platformatic`, and a `kafka-e2e` CI matrix) and grows from one
+  case to seven: the invite's exactly-once delivery; the task lifecycle on
+  three partitioned topics; a burst of 150 events projected once each; poison
+  dead-lettered with its key, value and reason; request-reply, including a
+  malformed question answered with an error at once; a delivery that meets a
+  database locked by another process, retried on the library's backoff and
+  landing once; and the broker container paused, with `/health/ready`
+  reporting it down, after which the relay and every consumer carry on.
+
 ### Changed — `@nestjs/outbox` 1.0.0, on `@nest-native/kafka` 0.7.1
 
 - `@nestjs/outbox` moves from 0.1.4 to 1.0.0, still pinned exactly. Its type
