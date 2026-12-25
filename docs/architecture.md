@@ -167,8 +167,8 @@ chapter:
 - [`src/auth/lockout.setup.ts`](https://github.com/nest-native/reference-app/blob/main/src/auth/lockout.setup.ts) →
   `LockoutModule.forRootAsync({ … })` (see [Login lockout](#login-lockout)).
 
-The project assistant has no module to wire: until the app moves to NestJS 12
-and the official `@nestjs/ai`,
+The project assistant has no module to wire: until the app moves to
+the official `@nestjs/ai`,
 [`src/modules/assistant/project-assistant.controller.ts`](https://github.com/nest-native/reference-app/blob/main/src/modules/assistant/project-assistant.controller.ts)
 calls the AI SDK's `streamText()` itself and pipes the stream to the response
 with the SDK's `pipeUIMessageStreamToResponse()`.

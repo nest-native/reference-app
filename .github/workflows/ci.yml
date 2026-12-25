@@ -147,6 +147,10 @@ jobs:
     # RabbitMQ 4. The spec skips when RABBITMQ_URL is unset, so this job runs it
     # through test:rabbitmq:strict, which fails unless every test in it ran —
     # a wiring mistake here cannot pass as green.
+    #
+    # The health check runs as the rabbitmq user. As root it can run before the
+    # broker does, create /var/lib/rabbitmq/.erlang.cookie owned by root, and
+    # leave the broker unable to read it (eacces), so it never boots.
     services:
       rabbitmq:
         image: rabbitmq:4-management
@@ -157,7 +161,7 @@ jobs:
           - 5672:5672
           - 15672:15672
         options: >-
-          --health-cmd "rabbitmq-diagnostics -q check_port_connectivity"
+          --health-cmd "gosu rabbitmq rabbitmq-diagnostics -q check_port_connectivity"
           --health-interval 2s
           --health-timeout 5s
           --health-retries 60
