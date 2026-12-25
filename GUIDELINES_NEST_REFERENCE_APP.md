@@ -45,17 +45,15 @@ app's constitution.
   `OutboxInbox.processInTransaction()` in the broker consumers. The module
   ships stores for PostgreSQL and MySQL only, so the app keeps its messages in
   its own `SqliteOutboxStore` (see Rule 2).
-- **The AI assistant runs on the AI SDK alone until NestJS 12.** NestJS
+- **The AI assistant runs on the AI SDK alone until `@nestjs/ai`.** NestJS
   shipped its own AI module, `@nestjs/ai`, in 2026-11, covering what
   `@nest-native/ai-sdk` was used for here, and that package was retired in its
-  favour. But `@nestjs/ai` 0.0.2 peers NestJS `^12` only, and the app stays on
-  11 until the shared flip trigger fires (the README's Compatibility section),
-  so in the meantime the assistant calls the AI SDK directly: the controller
-  takes the response with `@Res()`, does everything that can throw before it
-  writes, and pipes `streamText()` through the SDK's
-  `pipeUIMessageStreamToResponse()`, aborting the model call when the client
-  goes away. It moves to `@nestjs/ai` in the change that moves the app to
-  NestJS 12.
+  favour. `@nestjs/ai` 0.0.2 peers NestJS `^12` only. The app is on 12 since
+  2026-12-24, so the move is open, as a change of its own. Until then the
+  assistant calls the AI SDK directly: the controller takes the response with
+  `@Res()`, does everything that can throw before it writes, and pipes
+  `streamText()` through the SDK's `pipeUIMessageStreamToResponse()`, aborting
+  the model call when the client goes away.
 - Use only each library's **primary onboarding API** (`*.forRoot()` /
   `forRootAsync()` / `forFeature()`, the public decorators). Reaching into a
   package's internals is a smell — if you need an internal, the public API has a

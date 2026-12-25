@@ -154,7 +154,7 @@ services:
       - "127.0.0.1:56721:5672"   # host listener: RABBITMQ_URL for the gated e2e
       - "127.0.0.1:15671:15672"  # management API: the e2e drops the app's connection through it
     healthcheck:
-      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      test: ["CMD", "gosu", "rabbitmq", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
       interval: 5s
       timeout: 5s
       retries: 20

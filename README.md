@@ -191,11 +191,11 @@ One row per library, in chapter order:
 | | Supported line |
 | --- | --- |
 | Node.js | `>=22.12` |
-| NestJS | `11.x` |
+| NestJS | `12.x` |
 | `@nest-native/trpc` | `0.7.x` |
 | `@nest-native/kafka` | `0.8.x` |
-| `@nest-native/jobs` | `0.5.x` |
-| `@nest-native/asyncapi` | `0.3.x` |
+| `@nest-native/jobs` | `0.6.x` |
+| `@nest-native/asyncapi` | `0.4.x` |
 | `@nest-native/cache` | `0.1.x` (on `@stalefree/core` `0.1.x`) |
 | `@nest-native/lockout` | `0.4.x` (on `@authlock/core` `0.4.x`) |
 | `@nestjs/drizzle` | `0.0.x` (the official module) |
@@ -208,15 +208,11 @@ Every version in that table is checked against `package.json` by
 library is added without getting a row, or if the badge, the description, or
 the docs site still counts the old roster.
 
-The NestJS row is the lockfile's 11.x on purpose. Every library above publishes
-`^11 || ^12` and tests both ends of that range in its own CI (an `11 floor`
-leg pinned to the oldest installable 11, and a `12` leg); this app is the one
-place the six compose, and it tracks the lockfile's 11 until the libraries'
-shared flip trigger fires — NestJS 12 above 50% of `@nestjs/core` weekly
-downloads, or NestJS 11 no longer receiving patches — at which point the
-grouped `@nestjs/*` Dependabot PR is merged here as well. The same change moves
-the project assistant to the official `@nestjs/ai`, whose 0.0.2 peers NestJS
-`^12` only.
+The app runs on NestJS 12 since 2026-12-24. Every library above publishes
+`^11 || ^12`, runs its own suite on 12, and tests NestJS 11 in CI legs of its own
+(an `11 floor` leg pinned to the oldest installable 11, and an `11 latest` leg).
+The project assistant still calls the AI SDK directly; it moves to the official
+`@nestjs/ai`, which peers NestJS `^12` only, in a change of its own.
 
 ## Philosophy
 
