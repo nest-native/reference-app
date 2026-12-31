@@ -79,7 +79,7 @@
   },
   "optionalDependencies": {
     "@ai-sdk/openai": "^4.0.128",
-    "@confluentinc/kafka-javascript": "^1.11.0"
+    "@confluentinc/kafka-javascript": "^1.11.1"
   },
   "devDependencies": {
     "@asyncapi/parser": "^3.6.6",
