@@ -67,7 +67,7 @@
     "@platformatic/kafka": "^2.23.0",
     "@stalefree/core": "^0.1.0",
     "@trpc/server": "11.37.2",
-    "ai": "^7.1.0",
+    "ai": "^7.1.21",
     "amqplib": "^2.4.4",
     "better-sqlite3": "13.2.0",
     "drizzle-orm": "0.45.4",
